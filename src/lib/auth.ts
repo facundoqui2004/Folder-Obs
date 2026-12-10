@@ -2,8 +2,69 @@ import type { NextAuthOptions } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 
-export const authSecret =
-  process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+export function getAuthSecret(): string | undefined {
+  return (
+    process.env.AUTH_SECRET?.trim() ||
+    process.env.NEXTAUTH_SECRET?.trim() ||
+    undefined
+  );
+}
+
+export const authSecret = getAuthSecret();
+
+export function getAuthConfigIssues(): string[] {
+  const issues: string[] = [];
+
+  if (!process.env.GOOGLE_CLIENT_ID?.trim()) {
+    issues.push(
+      "Falta configurar GOOGLE_CLIENT_ID en las variables de entorno."
+    );
+  }
+
+  if (!process.env.GOOGLE_CLIENT_SECRET?.trim()) {
+    issues.push(
+      "Falta configurar GOOGLE_CLIENT_SECRET en las variables de entorno."
+    );
+  }
+
+  if (!getAuthSecret()) {
+    issues.push(
+      "Falta configurar AUTH_SECRET (o NEXTAUTH_SECRET) en las variables de entorno."
+    );
+  }
+
+  const rawNextAuthUrl = process.env.NEXTAUTH_URL;
+  if (rawNextAuthUrl !== undefined) {
+    const trimmedUrl = rawNextAuthUrl.trim();
+    if (!trimmedUrl) {
+      issues.push(
+        "NEXTAUTH_URL está definida pero vacía. Configurala como https://tu-dominio.vercel.app (sin comillas)."
+      );
+    } else if (
+      (trimmedUrl.startsWith('"') && trimmedUrl.endsWith('"')) ||
+      (trimmedUrl.startsWith("'") && trimmedUrl.endsWith("'"))
+    ) {
+      issues.push(
+        "NEXTAUTH_URL tiene comillas alrededor. En Vercel pegá solo la URL sin comillas (ej: https://folder-obs.vercel.app)."
+      );
+    } else {
+      try {
+        const parsed = new URL(trimmedUrl);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          issues.push(
+            "NEXTAUTH_URL debe comenzar con https:// o http://."
+          );
+        }
+      } catch {
+        issues.push(
+          `NEXTAUTH_URL no es una URL válida (${trimmedUrl}). Debe iniciar con https:// o http://.`
+        );
+      }
+    }
+  }
+
+  return issues;
+}
 
 interface GoogleTokenRefreshResponse {
   access_token: string;
@@ -31,8 +92,8 @@ export async function refreshGoogleAccessToken(token: JWT): Promise<JWT> {
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({
-        client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-        client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+        client_id: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
+        client_secret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
         grant_type: "refresh_token",
         refresh_token: token.refreshToken,
       }),
@@ -64,13 +125,17 @@ export async function refreshGoogleAccessToken(token: JWT): Promise<JWT> {
 
 export const authOptions: NextAuthOptions = {
   secret: authSecret,
+  pages: {
+    signIn: "/",
+    error: "/",
+  },
   session: {
     strategy: "jwt",
   },
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      clientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
       authorization: {
         params: {
           scope:

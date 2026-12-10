@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { signIn } from "next-auth/react";
 import { AlertTriangle, FilePlus, RefreshCw, X } from "lucide-react";
 import type {
   NoteDocument,
@@ -590,7 +589,10 @@ export function VaultWorkspace({ user }: VaultWorkspaceProps) {
               {authRequired ? (
                 <button
                   type="button"
-                  onClick={() => signIn("google", { callbackUrl: "/" })}
+                  onClick={async () => {
+                    const { signIn } = await import("next-auth/react");
+                    await signIn("google", { callbackUrl: "/" });
+                  }}
                   className="rounded-md bg-[#7c3aed] px-3 py-1 font-medium text-white transition hover:bg-[#6d28d9]"
                 >
                   Reconectar Google

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { signOut } from "next-auth/react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -200,7 +199,10 @@ export function TopBar({
 
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={async () => {
+              const { signOut } = await import("next-auth/react");
+              await signOut({ callbackUrl: "/" });
+            }}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
             className="rounded-md p-1.5 text-[#8b8d94] transition hover:bg-[#333333] hover:text-white"
