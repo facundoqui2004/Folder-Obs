@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #1e1e1e;
+  color: #dcddde;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Scrollbars sutiles estilo Obsidian */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #383838;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #525252;
+}
+
+/* CodeMirror 6 layout & wikilinks */
+.cm-editor {
+  height: 100%;
+  background-color: #1e1e1e;
+  color: #dcddde;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  overflow: auto;
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+}
+
+.cm-wikilink {
+  color: #a78bfa;
+  text-decoration: underline;
+  text-decoration-color: rgba(167, 139, 250, 0.45);
+  text-underline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Vista previa Markdown estilo Obsidian */
+.obsidian-prose {
+  color: #dcddde;
+  line-height: 1.75;
+}
+
+.obsidian-prose h1,
+.obsidian-prose h2,
+.obsidian-prose h3,
+.obsidian-prose h4 {
+  color: #f3f4f6;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+}
+
+.obsidian-prose h1 {
+  font-size: 1.875rem;
+  border-bottom: 1px solid #333333;
+  padding-bottom: 0.35em;
+  margin-top: 0;
+}
+
+.obsidian-prose h2 {
+  font-size: 1.4rem;
+  border-bottom: 1px solid #2b2b2b;
+  padding-bottom: 0.25em;
+}
+
+.obsidian-prose h3 {
+  font-size: 1.15rem;
+}
+
+.obsidian-prose p {
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+}
+
+.obsidian-prose blockquote {
+  border-left: 3px solid #7c3aed;
+  background-color: rgba(124, 58, 237, 0.08);
+  padding: 0.6rem 1rem;
+  margin: 1rem 0;
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: #c4c7ce;
+}
+
+.obsidian-prose code:not(pre code) {
+  background-color: #2a2a2e;
+  color: #c4b5fd;
+  padding: 0.15rem 0.38rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.obsidian-prose pre {
+  background-color: #161618;
+  border: 1px solid #333333;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.obsidian-prose pre code {
+  color: #e5e7eb;
+  font-size: 0.875rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.obsidian-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.925rem;
+}
+
+.obsidian-prose th,
+.obsidian-prose td {
+  border: 1px solid #333333;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.obsidian-prose th {
+  background-color: #252525;
+  color: #f3f4f6;
+  font-weight: 600;
+}
+
+.obsidian-prose tr:nth-child(even) td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.obsidian-prose hr {
+  border-color: #333333;
+  margin: 1.5rem 0;
+}
+
+.obsidian-prose ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+
+.obsidian-prose input[type="checkbox"] {
+  accent-color: #7c3aed;
+  margin-right: 0.45rem;
+  cursor: default;
+}
