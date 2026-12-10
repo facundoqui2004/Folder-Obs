@@ -21,7 +21,7 @@ export interface NoteDocument {
 
 export type SyncStatus = "idle" | "unsaved" | "saving" | "saved" | "error";
 
-export type ViewMode = "edit" | "split" | "preview";
+export type ViewMode = "visual" | "split" | "source";
 
 export interface VaultInitResponse {
   vaultId: string;

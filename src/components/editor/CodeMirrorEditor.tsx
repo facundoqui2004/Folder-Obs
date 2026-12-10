@@ -30,56 +30,76 @@ interface CodeMirrorEditorProps {
   onOpenWikiLink: (target: string) => void;
 }
 
-const obsidianTheme = EditorView.theme(
-  {
-    "&": {
-      backgroundColor: "#1e1e1e",
-      color: "#dcddde",
-      fontSize: "15px",
-      height: "100%",
-    },
-    ".cm-content": {
-      caretColor: "#a78bfa",
-      padding: "24px 28px 80px 28px",
-      lineHeight: "1.7",
-      maxWidth: "820px",
-    },
-    ".cm-cursor, .cm-dropCursor": {
-      borderLeftColor: "#a78bfa",
-      borderLeftWidth: "2px",
-    },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
-      {
-        backgroundColor: "rgba(124, 58, 237, 0.32)",
-      },
-    ".cm-activeLine": {
-      backgroundColor: "rgba(255, 255, 255, 0.025)",
-    },
-    ".cm-gutters": {
-      display: "none",
-    },
+const obsidianTheme = EditorView.theme({
+  "&": {
+    backgroundColor: "var(--bg-primary)",
+    color: "var(--text-primary)",
+    fontSize: "15px",
+    height: "100%",
   },
-  { dark: true }
-);
+  ".cm-content": {
+    caretColor: "var(--accent-soft)",
+    padding: "24px 28px 80px 28px",
+    lineHeight: "1.7",
+    maxWidth: "820px",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "var(--accent-soft)",
+    borderLeftWidth: "2px",
+  },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+    {
+      backgroundColor: "var(--accent-tint)",
+    },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(128, 128, 140, 0.06)",
+  },
+  ".cm-gutters": {
+    display: "none",
+  },
+});
 
 const obsidianHighlightStyle = HighlightStyle.define([
-  { tag: tags.heading1, color: "#f3f4f6", fontWeight: "700", fontSize: "1.6em" },
-  { tag: tags.heading2, color: "#f3f4f6", fontWeight: "700", fontSize: "1.35em" },
-  { tag: tags.heading3, color: "#e5e7eb", fontWeight: "600", fontSize: "1.15em" },
-  { tag: [tags.heading4, tags.heading5, tags.heading6], color: "#e5e7eb", fontWeight: "600" },
-  { tag: tags.strong, color: "#ffffff", fontWeight: "700" },
-  { tag: tags.emphasis, color: "#e4d4ff", fontStyle: "italic" },
-  { tag: tags.strikethrough, color: "#8b8d94", textDecoration: "line-through" },
-  { tag: tags.link, color: "#a78bfa", textDecoration: "underline" },
-  { tag: tags.url, color: "#8b8d94" },
-  { tag: tags.quote, color: "#a1a1aa", fontStyle: "italic" },
-  { tag: tags.monospace, color: "#c4b5fd" },
-  { tag: tags.meta, color: "#7c3aed" },
-  { tag: tags.processingInstruction, color: "#7c3aed" },
+  {
+    tag: tags.heading1,
+    color: "var(--heading-color)",
+    fontWeight: "700",
+    fontSize: "1.55em",
+  },
+  {
+    tag: tags.heading2,
+    color: "var(--heading-color)",
+    fontWeight: "700",
+    fontSize: "1.32em",
+  },
+  {
+    tag: tags.heading3,
+    color: "var(--heading-color)",
+    fontWeight: "600",
+    fontSize: "1.14em",
+  },
+  {
+    tag: [tags.heading4, tags.heading5, tags.heading6],
+    color: "var(--heading-color)",
+    fontWeight: "600",
+  },
+  { tag: tags.strong, color: "var(--heading-color)", fontWeight: "700" },
+  { tag: tags.emphasis, color: "var(--accent-soft)", fontStyle: "italic" },
+  {
+    tag: tags.strikethrough,
+    color: "var(--text-muted)",
+    textDecoration: "line-through",
+  },
+  { tag: tags.link, color: "var(--accent-soft)", textDecoration: "underline" },
+  { tag: tags.url, color: "var(--text-muted)" },
+  { tag: tags.quote, color: "var(--text-secondary)", fontStyle: "italic" },
+  { tag: tags.monospace, color: "var(--accent-soft)" },
+  { tag: tags.meta, color: "var(--accent)" },
+  { tag: tags.processingInstruction, color: "var(--accent)" },
   { tag: tags.keyword, color: "#c084fc" },
-  { tag: tags.string, color: "#86efac" },
-  { tag: tags.comment, color: "#6b7280", fontStyle: "italic" },
-  { tag: tags.number, color: "#fca5a5" },
+  { tag: tags.string, color: "#10b981" },
+  { tag: tags.comment, color: "var(--text-muted)", fontStyle: "italic" },
+  { tag: tags.number, color: "#f59e0b" },
 ]);
 
 const wikiLinkMatcher = new MatchDecorator({
@@ -201,7 +221,6 @@ export function CodeMirrorEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Inicializamos CodeMirror una vez al montar el componente; los cambios de nota/contenido se sincronizan debajo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -227,8 +246,8 @@ export function CodeMirrorEditor({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full overflow-hidden bg-[#1e1e1e]"
-      aria-label="Editor Markdown"
+      className="h-full w-full overflow-hidden bg-[var(--bg-primary)]"
+      aria-label="Editor Markdown fuente"
     />
   );
 }

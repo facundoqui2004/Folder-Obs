@@ -3,14 +3,20 @@
 import Image from "next/image";
 import {
   AlertCircle,
+  ArrowUpDown,
   CheckCircle2,
   Code2,
   Columns2,
-  Eye,
+  Command,
   Loader2,
   LogOut,
+  Maximize2,
+  Minimize2,
+  Palette,
   PanelLeft,
+  PanelRight,
   Save,
+  Sparkles,
 } from "lucide-react";
 import type { SyncStatus, ViewMode } from "@/types/vault";
 import { cn, formatRelativeTime } from "@/lib/utils";
@@ -22,54 +28,68 @@ interface TopBarProps {
     image?: string | null;
   };
   isSidebarOpen: boolean;
+  isRightPanelOpen: boolean;
+  isFocusMode: boolean;
   activeNoteTitle: string | null;
   activeNotePath: string | null;
   viewMode: ViewMode;
   syncStatus: SyncStatus;
   lastSyncedAt?: string;
   onToggleSidebar: () => void;
+  onToggleRightPanel: () => void;
+  onToggleFocusMode: () => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onSaveNow: () => void;
   onRenameActiveNote: () => void;
+  onOpenQuickSwitcher: () => void;
+  onOpenImportExport: () => void;
+  onOpenAppearance: () => void;
 }
 
 const VIEW_MODE_OPTIONS: Array<{
   mode: ViewMode;
   label: string;
-  icon: typeof Code2;
+  icon: typeof Sparkles;
 }> = [
-  { mode: "edit", label: "Edición", icon: Code2 },
+  { mode: "visual", label: "Visual", icon: Sparkles },
   { mode: "split", label: "Dividida", icon: Columns2 },
-  { mode: "preview", label: "Vista Previa", icon: Eye },
+  { mode: "source", label: "Código", icon: Code2 },
 ];
 
 export function TopBar({
   user,
   isSidebarOpen,
+  isRightPanelOpen,
+  isFocusMode,
   activeNoteTitle,
   activeNotePath,
   viewMode,
   syncStatus,
   lastSyncedAt,
   onToggleSidebar,
+  onToggleRightPanel,
+  onToggleFocusMode,
   onChangeViewMode,
   onSaveNow,
   onRenameActiveNote,
+  onOpenQuickSwitcher,
+  onOpenImportExport,
+  onOpenAppearance,
 }: TopBarProps) {
   const userInitial = (user?.name || user?.email || "U")
     .charAt(0)
     .toUpperCase();
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#333333] bg-[#252525] px-3">
+    <header className="no-print flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3">
       {/* Izquierda: toggle sidebar + título de nota */}
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           onClick={onToggleSidebar}
           className={cn(
-            "rounded-md p-1.5 text-[#8b8d94] transition hover:bg-[#333333] hover:text-white",
-            isSidebarOpen && "md:hidden"
+            "rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]",
+            isSidebarOpen && !isFocusMode && "md:hidden"
           )}
           title="Mostrar barra lateral"
           aria-label="Mostrar barra lateral"
@@ -86,25 +106,26 @@ export function TopBar({
                 ? `${activeNotePath} (clic para renombrar)`
                 : "Clic para renombrar"
             }
-            className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left transition hover:bg-[#2f2f32]"
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-left transition hover:bg-[var(--bg-hover)]"
           >
-            <span className="truncate text-sm font-medium text-[#dcddde]">
+            <span className="truncate text-sm font-medium text-[var(--text-primary)]">
               {activeNoteTitle}
             </span>
-            <span className="hidden text-xs text-[#6c6e75] sm:inline">.md</span>
+            <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
+              .md
+            </span>
           </button>
         ) : (
-          <span className="px-1 text-xs text-[#8b8d94]">
+          <span className="px-1 text-xs text-[var(--text-muted)]">
             Espacio de trabajo
           </span>
         )}
       </div>
 
-      {/* Centro/Derecha: modos de vista + estado de sync + guardar + usuario */}
-      <div className="flex shrink-0 items-center gap-2">
+      {/* Derecha: sync + modo editor + acciones rápidas + usuario */}
+      <div className="flex shrink-0 items-center gap-1.5">
         {activeNoteTitle && (
           <>
-            {/* Indicador discreto de sincronización */}
             <SyncBadge
               status={syncStatus}
               lastSyncedAt={lastSyncedAt}
@@ -113,9 +134,9 @@ export function TopBar({
 
             {/* Selector de vista */}
             <div
-              className="hidden items-center rounded-lg border border-[#333333] bg-[#1e1e1e] p-0.5 sm:flex"
+              className="hidden items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-0.5 sm:flex"
               role="group"
-              aria-label="Modo de visualización"
+              aria-label="Modo de edición"
             >
               {VIEW_MODE_OPTIONS.map(({ mode, label, icon: Icon }) => {
                 const selected = viewMode === mode;
@@ -127,8 +148,8 @@ export function TopBar({
                     className={cn(
                       "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
                       selected
-                        ? "bg-[#7c3aed] text-white"
-                        : "text-[#8b8d94] hover:text-[#dcddde]"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     )}
                     title={`${label} (Ctrl/Cmd + E)`}
                   >
@@ -144,21 +165,20 @@ export function TopBar({
               type="button"
               onClick={() => {
                 const next: Record<ViewMode, ViewMode> = {
-                  edit: "split",
-                  split: "preview",
-                  preview: "edit",
+                  visual: "split",
+                  split: "source",
+                  source: "visual",
                 };
                 onChangeViewMode(next[viewMode]);
               }}
-              className="flex items-center gap-1 rounded-md border border-[#333333] bg-[#1e1e1e] px-2 py-1 text-xs text-[#dcddde] sm:hidden"
-              title="Cambiar vista"
+              className="flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2 py-1 text-xs text-[var(--text-primary)] sm:hidden"
+              title="Cambiar modo de edición"
             >
-              {viewMode === "edit" && <Code2 className="h-3.5 w-3.5" />}
+              {viewMode === "visual" && <Sparkles className="h-3.5 w-3.5" />}
               {viewMode === "split" && <Columns2 className="h-3.5 w-3.5" />}
-              {viewMode === "preview" && <Eye className="h-3.5 w-3.5" />}
+              {viewMode === "source" && <Code2 className="h-3.5 w-3.5" />}
             </button>
 
-            {/* Botón de guardado manual */}
             <button
               type="button"
               onClick={onSaveNow}
@@ -166,31 +186,106 @@ export function TopBar({
               title="Guardar ahora (Ctrl/Cmd + S)"
               aria-label="Guardar nota en Google Drive"
               className={cn(
-                "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition",
+                "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition",
                 syncStatus === "unsaved"
-                  ? "border-[#7c3aed]/60 bg-[#7c3aed]/20 text-[#c4b5fd] hover:bg-[#7c3aed]/30"
-                  : "border-[#333333] bg-[#1e1e1e] text-[#8b8d94] hover:text-[#dcddde]"
+                  ? "border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               )}
             >
               <Save className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">Guardar</span>
+              <span className="hidden xl:inline">Guardar</span>
             </button>
           </>
         )}
 
+        {/* Herramientas rápidas UX/UI */}
+        <div className="flex items-center gap-0.5 border-l border-[var(--border-subtle)] pl-1.5">
+          <button
+            type="button"
+            onClick={onOpenQuickSwitcher}
+            title="Paleta rápida (Ctrl/Cmd + P)"
+            aria-label="Paleta rápida"
+            className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          >
+            <Command className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenImportExport}
+            title="Importar / Exportar (.md, .html, PDF, .zip)"
+            aria-label="Importar o exportar"
+            className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          >
+            <ArrowUpDown className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAppearance}
+            title="Apariencia y temas"
+            aria-label="Apariencia y temas"
+            className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          >
+            <Palette className="h-4 w-4" />
+          </button>
+
+          {activeNoteTitle && (
+            <>
+              <button
+                type="button"
+                onClick={onToggleRightPanel}
+                title="Panel de esquema y enlaces"
+                aria-label="Panel de esquema y enlaces"
+                className={cn(
+                  "hidden rounded-md p-1.5 transition lg:inline-flex",
+                  isRightPanelOpen
+                    ? "bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                )}
+              >
+                <PanelRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleFocusMode}
+                title={
+                  isFocusMode
+                    ? "Salir de modo enfoque"
+                    : "Modo enfoque (sin distracciones)"
+                }
+                aria-label="Modo enfoque"
+                className={cn(
+                  "rounded-md p-1.5 transition",
+                  isFocusMode
+                    ? "bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                )}
+              >
+                {isFocusMode ? (
+                  <Minimize2 className="h-4 w-4" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" />
+                )}
+              </button>
+            </>
+          )}
+        </div>
+
         {/* Usuario y cierre de sesión */}
-        <div className="ml-1 flex items-center gap-2 border-l border-[#333333] pl-2.5">
+        <div className="flex items-center gap-1.5 border-l border-[var(--border-subtle)] pl-2">
           {user?.image ? (
             <Image
               src={user.image}
               alt={user.name || "Usuario"}
               width={26}
               height={26}
-              className="h-6 w-6 rounded-full border border-[#333333] object-cover"
+              className="h-6 w-6 rounded-full border border-[var(--border-subtle)] object-cover"
             />
           ) : (
             <div
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7c3aed]/25 text-[11px] font-semibold text-[#c4b5fd]"
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-tint)] text-[11px] font-semibold text-[var(--accent-soft)]"
               title={user?.email || undefined}
             >
               {userInitial}
@@ -205,7 +300,7 @@ export function TopBar({
             }}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
-            className="rounded-md p-1.5 text-[#8b8d94] transition hover:bg-[#333333] hover:text-white"
+            className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -226,7 +321,7 @@ function SyncBadge({
 }) {
   if (status === "saving") {
     return (
-      <span className="flex items-center gap-1.5 rounded-full border border-[#333333] bg-[#1e1e1e] px-2.5 py-1 text-[11px] text-[#c4b5fd]">
+      <span className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2.5 py-1 text-[11px] text-[var(--accent-soft)]">
         <Loader2 className="h-3 w-3 animate-spin" />
         <span className="hidden sm:inline">Guardando...</span>
       </span>
@@ -238,18 +333,18 @@ function SyncBadge({
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-1 text-[11px] text-red-300 transition hover:bg-red-500/25"
+        className="flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-1 text-[11px] text-red-400 transition hover:bg-red-500/25"
         title="Error de conexión. Hacé clic para reintentar."
       >
         <AlertCircle className="h-3 w-3" />
-        <span className="hidden sm:inline">Error de conexión</span>
+        <span className="hidden sm:inline">Error</span>
       </button>
     );
   }
 
   if (status === "unsaved") {
     return (
-      <span className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200">
+      <span className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-400">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
         <span className="hidden sm:inline">Sin guardar</span>
       </span>
@@ -260,11 +355,11 @@ function SyncBadge({
 
   return (
     <span
-      className="flex items-center gap-1.5 rounded-full border border-[#333333] bg-[#1e1e1e] px-2.5 py-1 text-[11px] text-[#8b8d94]"
+      className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2.5 py-1 text-[11px] text-[var(--text-muted)]"
       title={timeLabel ? `Sincronizado ${timeLabel}` : "Sincronizado con Drive"}
     >
-      <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-      <span className="hidden md:inline">Sincronizado con Drive</span>
+      <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+      <span className="hidden lg:inline">Sincronizado</span>
     </span>
   );
 }

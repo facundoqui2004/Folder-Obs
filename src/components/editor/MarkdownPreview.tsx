@@ -24,12 +24,14 @@ export function MarkdownPreview({
   );
 
   return (
-    <div className="h-full overflow-y-auto bg-[#1e1e1e] px-7 py-6">
-      <article className="obsidian-prose mx-auto max-w-[780px] pb-20">
+    <div className="print-area h-full overflow-y-auto bg-[var(--bg-primary)] px-7 py-6">
+      <article
+        className="obsidian-prose mx-auto pb-20"
+        style={{ maxWidth: "var(--editor-max-width)" }}
+      >
         {processedMarkdown.trim().length === 0 ? (
-          <p className="italic text-[#6c6e75]">
-            Esta nota todavía no tiene contenido. Empezá a escribir en el modo
-            Edición.
+          <p className="italic text-[var(--text-muted)]">
+            Esta nota todavía no tiene contenido.
           </p>
         ) : (
           <ReactMarkdown
@@ -51,10 +53,8 @@ export function MarkdownPreview({
                           : `Nota no encontrada (${target}). Hacé clic para crearla.`
                       }
                       className={cn(
-                        "inline font-medium underline underline-offset-4 transition",
-                        matchedNote
-                          ? "text-[#a78bfa] decoration-[#7c3aed]/60 hover:text-[#c4b5fd]"
-                          : "text-[#a78bfa]/75 decoration-dashed decoration-[#a78bfa]/40 hover:text-[#c4b5fd]"
+                        "inline rounded bg-[var(--accent-tint)] px-1.5 py-0.5 font-medium text-[var(--accent-soft)] underline decoration-[var(--accent)] underline-offset-4 transition hover:brightness-110",
+                        !matchedNote && "decoration-dashed opacity-85"
                       )}
                     >
                       {children}
@@ -67,7 +67,7 @@ export function MarkdownPreview({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#a78bfa] underline decoration-[#a78bfa]/45 underline-offset-4 hover:text-[#c4b5fd]"
+                    className="text-[var(--accent-soft)] underline decoration-[var(--accent)] underline-offset-4 hover:brightness-110"
                   >
                     {children}
                   </a>

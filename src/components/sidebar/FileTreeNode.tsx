@@ -61,8 +61,8 @@ export function FileTreeNode({
         className={cn(
           "group flex cursor-pointer items-center justify-between gap-1 rounded-md py-1.5 pr-2 text-sm transition-colors",
           isActive
-            ? "border-l-2 border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-            : "border-l-2 border-transparent text-[#b8bac0] hover:bg-[#2c2c2c] hover:text-[#dcddde]"
+            ? "border-l-2 border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--text-primary)]"
+            : "border-l-2 border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         )}
         title={node.path}
       >
@@ -70,14 +70,14 @@ export function FileTreeNode({
           {node.isFolder ? (
             <>
               {isExpanded ? (
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#8b8d94]" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
               ) : (
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#8b8d94]" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
               )}
               {isExpanded ? (
-                <FolderOpen className="h-4 w-4 shrink-0 text-[#a78bfa]" />
+                <FolderOpen className="h-4 w-4 shrink-0 text-[var(--accent-soft)]" />
               ) : (
-                <Folder className="h-4 w-4 shrink-0 text-[#8b8d94] group-hover:text-[#a78bfa]" />
+                <Folder className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-soft)]" />
               )}
             </>
           ) : (
@@ -87,8 +87,8 @@ export function FileTreeNode({
                 className={cn(
                   "h-4 w-4 shrink-0",
                   isActive
-                    ? "text-[#a78bfa]"
-                    : "text-[#8b8d94] group-hover:text-[#dcddde]"
+                    ? "text-[var(--accent-soft)]"
+                    : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                 )}
               />
             </>
@@ -111,7 +111,7 @@ export function FileTreeNode({
                     parentName: node.name,
                   })
                 }
-                className="rounded p-1 text-[#8b8d94] transition hover:bg-[#383838] hover:text-white"
+                className="rounded p-1 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 title="Nueva nota aquí"
                 aria-label={`Nueva nota en ${node.name}`}
               >
@@ -126,7 +126,7 @@ export function FileTreeNode({
                     parentName: node.name,
                   })
                 }
-                className="rounded p-1 text-[#8b8d94] transition hover:bg-[#383838] hover:text-white"
+                className="rounded p-1 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 title="Nueva subcarpeta"
                 aria-label={`Nueva subcarpeta en ${node.name}`}
               >
@@ -138,7 +138,7 @@ export function FileTreeNode({
           <button
             type="button"
             onClick={() => onOpenModal({ type: "rename", node })}
-            className="rounded p-1 text-[#8b8d94] transition hover:bg-[#383838] hover:text-white"
+            className="rounded p-1 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             title="Renombrar"
             aria-label={`Renombrar ${node.displayName}`}
           >
@@ -148,7 +148,7 @@ export function FileTreeNode({
           <button
             type="button"
             onClick={() => onOpenModal({ type: "delete", node })}
-            className="rounded p-1 text-[#8b8d94] transition hover:bg-red-500/20 hover:text-red-300"
+            className="rounded p-1 text-[var(--text-muted)] transition hover:bg-red-500/20 hover:text-red-400"
             title="Enviar a papelera"
             aria-label={`Eliminar ${node.displayName}`}
           >
@@ -162,7 +162,7 @@ export function FileTreeNode({
           {node.children.length === 0 ? (
             <p
               style={{ paddingLeft: `${26 + depth * 14}px` }}
-              className="py-1 text-xs italic text-[#6c6e75]"
+              className="py-1 text-xs italic text-[var(--text-muted)] opacity-75"
             >
               Carpeta vacía
             </p>
